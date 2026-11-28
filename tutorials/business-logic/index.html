@@ -877,7 +877,9 @@ ${say('tomo','A rule that refuses is not an error. It is the suit doing its job.
                             or  { ok: false, reason: 'why not' }</pre>
 <p>The rule never edits the state it was given. It builds a new one. That is what makes it safe to ask a rule "what if?" without anything happening.</p>
 <h2>The numbers</h2>
-<p>From ${rq('FLT-31')}: flight computer 1, navigation 1, sensors 2, containment 6 once a sample is aboard, thrusters 9 at cruise or 21 at sprint. At cruise that is 13 kW. At sprint it is exactly 25: allowed. Sprint with a sample aboard is 31: refused (${rq('FLT-33')}).</p>`,
+<p>From ${rq('FLT-31')}: flight computer 1, navigation 1, sensors 2, containment 6 once a sample is aboard, thrusters 9 at cruise or 21 at sprint. At cruise that is 13 kW. At sprint it is exactly 25: allowed. Sprint with a sample aboard is 31: refused (${rq('FLT-33')}).</p>
+<h2>On the test CLI</h2>
+${say('tomo','The budget rule goes on the test CLI before it goes anywhere near a pilot. Ask it for 31 kW and see what it says.')}`,
 labIntro:'Tomo has written the tests first. The rule exists but checks nothing. Watch it fail, complete it, and watch it hold.',
 tasks:[
 E_('s2a','Add the power rule (unfinished) and its tests','<code>power.ts</code> adds up the draw and has a rule, <code>withinBudget</code>, that is meant to guard the budget. For now it accepts everything.','Two files added. <code>power.test.ts</code> states seven promises about them.'),
@@ -911,7 +913,9 @@ ${say('ilse','The bottle must hold its field from capture to hand-over. Not "sho
 <p>That is how missions are lost. Later in this path, <em>Observability from Zero</em> investigates exactly this failure in a suit that shipped without the rule.</p>
 <h2>TypeScript you need for this</h2><dl class="terms"><dt>Constants</dt><dd><code>export const SAMPLE_NG = 40</code> gives a number a name. Rules use the name, so the number lives in one place.</dd><dt>Arrays</dt><dd><code>string[]</code> is a list of strings. <code>broken.push('…')</code> adds to it; an empty list is <code>[]</code>.</dd><dt>Strict comparison</dt><dd><code>===</code> is "equal", <code>!==</code> is "not equal". TypeScript code avoids the looser <code>==</code>.</dd></dl><h2>Two tools</h2>
 <dl class="terms"><dt>A promise checker</dt><dd><code>checkInvariants(state)</code> returns the list of broken promises. An empty list means the state is sound. Tests call it after every step.</dd>
-<dt>One shared guard</dt><dd>Every rule that can change the draw ends by passing its result through <code>withinBudget</code>. One place decides, so there is no second door.</dd></dl>`,
+<dt>One shared guard</dt><dd>Every rule that can change the draw ends by passing its result through <code>withinBudget</code>. One place decides, so there is no second door.</dd></dl>
+<h2>On the test CLI</h2>
+${say('tomo','I ran sprint, then capture, on the test CLI this morning. Both were accepted. Run the same two lines and watch the reactor.')}`,
 labIntro:'Find the hole by flying through it, then close it.',
 tasks:[
 E_('s3a','Add the bottle, the promise checker and their tests','<code>bottle.ts</code> has <code>capture</code> and <code>handOver</code>. <code>invariants.ts</code> lists the promises. The capture rule does not ask the reactor yet.','Four files added.'),
@@ -946,7 +950,9 @@ ${say('ilse','Read the table like a timetable. Find the order, find where the su
 <p><code>jump</code> takes the suit from <code>transit</code> out to <code>aster</code>, and from <code>captured</code> back to <code>return</code>. The table handles that without a special case: the order has two rows.</p>
 <h2>The order of the checks</h2>
 <ol><li>Is it a known order? (${rq('FLT-14')})</li><li>Does the table allow it here? (${rq('FLT-13')})</li><li>Does its guard agree? (${rq('FLT-07')}, ${rq('FLT-15')}, ${rq('FLT-17')})</li><li>Can the reactor power the result? (${rq('FLT-33')})</li></ol>
-<p>Open <strong>Requirements</strong> and keep the "Mission phases and orders" table beside you for this lab.</p>`,
+<p>Open <strong>Requirements</strong> and keep the "Mission phases and orders" table beside you for this lab.</p>
+<h2>On the test CLI</h2>
+${say('tomo','First thing engineering does with a new order rule: try to dock from the hangar on the test CLI. If that works, there is no table behind it.')}`,
 labIntro:'The unfinished rule accepts any order anywhere. Fill in the table and the guards.',
 tasks:[
 E_('s4a','Add the orders rule (unfinished) and its tests','<code>orders.ts</code> has <code>giveOrder</code>, with no table behind it. The promise checker also gains the two promises about phases.','Three files changed, eleven new tests.'),
@@ -982,7 +988,9 @@ ${say('tomo','One door means one place to log who asked for what. When something
 <h2>What the door adds</h2>
 <ul><li>A refused order changes nothing except the alert (${rq('FLT-52')}).</li><li>Every order, accepted or refused, goes in the log (${rq('FLT-54')}).</li><li>The next accepted order clears the alert.</li></ul>
 <h2>TypeScript you need for this</h2><dl class="terms"><dt>A union of object types</dt><dd><code>type Action = { type: 'START_PREFLIGHT' } | { type: 'ORDER'; name: string }</code>: an action is exactly one of these shapes. The <code>type</code> field tells them apart.</dd><dt>switch</dt><dd><code>switch (action.type)</code> picks a branch by that field. Inside <code>case 'ORDER'</code>, TypeScript knows <code>action.name</code> exists.</dd><dt>never</dt><dd>The type with no values. Assigning something to a <code>never</code> variable compiles only if nothing can reach that line.</dd></dl><h2>TypeScript checks the list of actions</h2>
-<p>The <code>Action</code> type lists every action there is (a <strong>discriminated union</strong>: one <code>type</code> field tells them apart). The reducer's last branch says "nothing should reach here". Add an action and forget to handle it, and the project stops compiling. You will see that happen.</p>`,
+<p>The <code>Action</code> type lists every action there is (a <strong>discriminated union</strong>: one <code>type</code> field tells them apart). The reducer's last branch says "nothing should reach here". Add an action and forget to handle it, and the project stops compiling. You will see that happen.</p>
+<h2>On the test CLI</h2>
+${say('ilse','From this lab on, the test CLI talks to the suit the way the cockpit will: through dispatch, and nothing else.')}`,
 labIntro:'Write the reducer, then let the type checker catch a forgotten action.',
 tasks:[
 E_('s5a','Add the reducer (unfinished) and its tests','<code>reducer.ts</code> has the <code>Action</code> type and a reducer that ignores everything.','Two files added.'),
