@@ -794,7 +794,9 @@ const A_=(expr,what,why,saw,test)=>({kind:'act',expr,what,why,saw,test});
 const D_=(what,why,saw,test)=>({kind:'do',what,why,saw,test});
 const GIT=sub=>r=>r.ok&&r.meta.cmd==='git'&&r.meta.sub===sub;
 const ADD_=()=>Object.assign(C_('git add -A','Stage the lab\'s work','','Everything this lab changed is staged. <code>git status</code> lists it if you want to look.',GIT('add')),{});
-const COMMIT_=(msg,saw)=>C_('git commit -m "'+msg+'"','Commit it','A commit per lab keeps each step of the rules readable in the history. Word the message your own way if you like.',saw||'Committed on <code>feature/flight-rules</code>. The pill above the blueprint counts it.',GIT('commit'));
+const COMMIT_=(msg,saw)=>Object.assign(C0_(msg,saw),{own:'a commit goes to whichever branch you are on. Check first with <code>git branch --show-current</code>: it should print <code>feature/flight-rules</code>. If it prints <code>main</code>, run <code>git switch -c feature/flight-rules</code> (your staged changes come with you), then commit.'});
+const C0_=(msg,saw)=>C_('git commit -m "'+msg+'"','Commit it','A commit per lab keeps each step of the rules readable in the history. Word the message your own way if you like.',saw||'Committed on <code>feature/flight-rules</code>. The pill above the blueprint counts it.',GIT('commit'));
+const PUSH_=first=>Object.assign(C_(first?'git push -u origin feature/flight-rules':'git push',first?'Push the branch to GitHub':'Push',first?'A commit lives only on your machine until it is pushed. <code>-u</code> links your branch to a branch of the same name on GitHub, so from the next lab on a plain <code>git push</code> is enough.':'The upstream link was made in the first push, so no branch name is needed.',first?'The branch is on GitHub. Git also printed a link for starting a pull request: leave it for now, the pull request is opened after the last lab.':'This lab\'s commit is on GitHub. The branch pill reads <code>pushed</code>.',GIT('push')),first?{own:'pushing at the end of every lab means a spilled coffee costs you one lab at most. If Git asks you to sign in, do so in the browser window it opens.'}:{});
 const testsFail=r=>r.meta.cmd==='test'&&r.meta.failed>0,testsPass=r=>r.meta.cmd==='test'&&r.meta.total>0&&r.meta.failed===0;
 const R_={
   vitest:['Vitest: Getting started','https://vitest.dev/guide/','Installing the test runner and writing a first test.'],
@@ -821,12 +823,12 @@ ${say('tomo','Good. Then nobody draws a single button until those rules can be t
 <li><strong>The gaps are found late.</strong> Nobody notices that capturing the sample also needs power until a pilot does it at sprint.</li></ul>
 <p>Rules first turns each of those around: one copy, tested in milliseconds, with the gaps found by a test.</p>
 <h2>The plan</h2>
-<p>The rules go where <em>Project Structure from Zero</em> said they would: <code>cockpit/src/features/flight/domain</code> (the <strong>domain core</strong>), with the shapes of the data beside it in <code>types.ts</code>. The folder holds plain TypeScript: no screens, no network, no storage. Each lesson follows the same loop: read the requirement, complete the rule, run the tests, try to break it and watch the suit, then commit.</p>
+<p>The rules go where <em>Project Structure from Zero</em> said they would: <code>cockpit/src/features/flight/domain</code> (the <strong>domain core</strong>), with the shapes of the data beside it in <code>types.ts</code>. The folder holds plain TypeScript: no screens, no network, no storage. Each lesson follows the same loop: read the requirement, complete the rule, run the tests, try to break it and watch the suit, then commit and push.</p>
 <h2>You write these rules into your own repository</h2>
 <p>A developer who has typed, tested and committed the business logic understands it in a way nobody gets from a download. So this guide is done twice, side by side:</p>
 <ul><li><strong>Here</strong>, in the sandbox, where every step is checked and the suit reacts.</li>
 <li><strong>In your repository</strong>, <code>kestrel-simulator</code>, where you run the same commands in your own terminal and create the same files in your editor. Every file shown in a step has a <strong>copy</strong> button, and steps that differ on a real machine carry an <em>In your repository</em> note.</li></ul>
-<p>The work happens on one branch, <code>feature/flight-rules</code>, with a commit at the end of every lab. The last lab pushes the branch and opens one pull request. If you skip a lab, <strong>Finished code</strong> in the header has every file as it stands at the end.</p>
+<p>The work happens on one branch, <code>feature/flight-rules</code>, with a commit and a push at the end of every lab, so your work is on GitHub as you go. After the last lab you open one pull request. If you skip a lab, <strong>Finished code</strong> in the header has every file as it stands at the end.</p>
 <h2>TypeScript you need for this</h2>
 <p>You have not met TypeScript yet. It is JavaScript with <strong>types</strong>: labels that say what shape a value has, checked before the code runs. This guide teaches the little it needs as it goes.</p>
 <dl class="terms"><dt>A type with fixed choices</dt><dd><code>type Burn = 'cruise' | 'sprint'</code> reads: a <code>Burn</code> is the word cruise or the word sprint, and nothing else. The bar means "or". This is a <strong>union</strong>, and it is how the seven phases are written.</dd>
@@ -840,7 +842,7 @@ ${say('tomo','Good. Then nobody draws a single button until those rules can be t
 <p>The test CLI is part of this guide, not of your project (the real term for a prompt like this is a <strong>REPL</strong>: it reads a line, runs it and prints the result). It is how you <em>see</em> a rule work or fail before you trust it. In your own repository the same question is asked by the test files, with <code>npm test</code>.</p>
 <h2>The blueprint</h2>
 <p>The Mk II on the right is drawn from the flight state, the one thing that does exist. Its callouts: <strong>R</strong> reactor draw, <strong>P</strong> propulsion (thrusters), <strong>S</strong> sensors, <strong>C</strong> communication array (the order log), <strong>L</strong> the magnetic bottle on the right arm, <strong>K</strong> cockpit (preflight), <strong>G</strong> the hangar gantry.</p>`,
-labIntro:'Start a branch in your repository, add a test runner to the cockpit project, write down the shape of the suit, and see what happens when nothing guards it. Then make the first commit.',
+labIntro:'Start a branch in your repository, add a test runner to the cockpit project, write down the shape of the suit, and see what happens when nothing guards it. Then make the first commit and push it.',
 tasks:[
 Object.assign(C_('git switch main','Start from main','Every piece of work starts from an up-to-date <code>main</code>. The terminal opens in the repository root, <code>~/kestrel-simulator</code>.','Already on <code>main</code>.',GIT('switch')),{own:'open a terminal in your own <code>kestrel-simulator</code> folder first. If <code>git status</code> shows unfinished work, commit or set it aside before going on.'}),
 C_('git pull','Bring main up to date','<code>git pull</code> fetches whatever was merged on GitHub since you last looked.','Up to date.',GIT('pull')),
@@ -852,6 +854,7 @@ Object.assign(C_('npm test','Run the tests','<code>npm test</code> runs every fi
 A_('state.antimatterNg = 9000','Break the suit by hand','The engineering team\'s test CLI holds the current flight state as <code>state</code>. There are no rules yet, so try writing nonsense straight into it.','Nothing stopped you. The suit believes it carries 9000 ng in a bottle built for 40, and the panel shows a broken promise. Without rules, any screen built on top could do the same.',i=>i.state&&i.state.antimatterNg===9000),
 Object.assign(ADD_(),{why:'<code>-A</code> stages every change in the repository: new files, edits and deletions. Staging is choosing what goes into the next commit.',own:'run <code>git status</code> first and read the list. It should show the files from this lab, <code>package.json</code> and <code>package-lock.json</code>. If <code>node_modules</code> appears, stop: the <code>.gitignore</code> from the starter project is missing.'}),
 COMMIT_('Describe the flight state','The first commit on the branch. The pill above the blueprint reads <code>1 commit</code>.'),
+PUSH_(true),
 ],
 notes:`<h2>Words used from here on</h2><dl class="terms">
 <dt>Business logic</dt><dd>The rules of the product itself, true whatever the screen or the database looks like. Here: the flight rules.</dd>
@@ -894,6 +897,7 @@ A_("reset(); setBurn(state, 'sprint')",'Go to sprint','Start over from this less
 A_("withinBudget({ ...state, antimatterNg: 40, fieldTesla: 5.2 })",'Ask "what if" again','The same kind of question as before: what if a sample came aboard right now, at sprint?','Refused, with the budget and the draw asked for. Because the rule is pure, asking changed nothing.',i=>i.kind==='refused'),
 ADD_(),
 COMMIT_('Add the power budget rule'),
+PUSH_(false),
 ],
 notes:`<h2>Reading a failed test</h2><p>A failure names the file, the promise, and shows <code>- Expected</code> against <code>+ Received</code>. The promise's name is a sentence on purpose: the list of test names is the rule's specification.</p>
 <h2>Why copy instead of change</h2><p><code>{ ...state, burn }</code> builds a new object with every field of <code>state</code> and one replaced (the <strong>spread</strong> syntax). The screens you build later decide whether to redraw by asking "is this a different object?". Edit the old object in place and the answer is no.</p>
@@ -932,6 +936,7 @@ A_("reset(); setBurn(state, 'sprint'); capture(state)",'Fly at the hole again','
 A_("setBurn(state, 'cruise'); capture(state)",'Do it properly','Back to cruise, then capture.','40 ng aboard on the main field, drawing 19 kW. The bottle on the right arm is lit.',i=>i.state.antimatterNg===40&&!i.broken.length),
 ADD_(),
 COMMIT_('Add containment and the promise checker'),
+PUSH_(false),
 ],
 notes:`<h2>Why list the promises separately</h2><p>The rules say what each order does. The promises say what must be true no matter what. Writing them down separately gives tests something to check that does not depend on knowing which order is dangerous.</p>
 <h2>One guard, not many</h2><p>The tempting fix was to check for sprint inside <code>capture</code>. It passes today's tests. It also means the budget rule exists in two places, which is exactly the problem lesson 1 started with.</p>`,
@@ -969,6 +974,7 @@ A_("startPreflight(state); giveOrder(state, 'launch')",'Preflight, then launch',
 A_("giveOrder(state, 'jump'); giveOrder(state, 'approach'); giveOrder(state, 'scan'); giveOrder(state, 'capture')",'Fly out and capture','Four orders in a row, each legal only because of the one before.','The suit is in <code>captured</code> with 40 ng aboard, a minute and a quarter into the mission.',i=>i.state.phase==='captured'&&i.state.antimatterNg===40),
 ADD_(),
 COMMIT_('Add the orders table and its guards'),
+PUSH_(false),
 ],
 notes:`<h2>Why a table beats if-statements</h2><p>You can read the table and see the whole mission. You can hand it to Ilse and she can check it against her requirements without reading code. And a test can walk every square.</p>
 <h2>Table, guard, effect</h2><p>Keep the three apart. The table answers "is this move legal?". A guard answers "is the suit ready?". An effect does the work. When a rule changes later, you know which of the three to touch.</p>
@@ -1010,11 +1016,11 @@ A_('state.log','Read the order log','Every order went in the log, including the 
 C_('npm test','Run everything one last time','The whole core, from the first promise to the last.','33 tests pass, with no screen anywhere.',testsPass),
 ADD_(),
 COMMIT_('Add the reducer'),
-Object.assign(C_('git push -u origin feature/flight-rules','Push the branch','<code>-u</code> links your branch to a branch of the same name on GitHub, so later a plain <code>git push</code> is enough.','Five commits are on GitHub, and Git printed the link that starts a pull request.',GIT('push')),{own:'open the link Git printed, or go to the repository page on GitHub and choose <strong>Compare &amp; pull request</strong>. The notes below take it from there.'}),
+PUSH_(false),
 ],
 notes:`<h2>Why the reducer is still pure</h2><p>It does no drawing, no saving and no clock-reading. That is why 500 random actions can be thrown at it in a test in a few milliseconds.</p>
 <h2>Random tests</h2><p>The "500 random actions" test does not know which sequence is dangerous. It only knows the promises. That makes it good at finding the hole nobody thought of, such as lesson 3's.</p>
-<h2>Open the pull request</h2><p>The core is finished: five files of rules, 33 tests, every flight requirement from FLT-10 to FLT-54 covered, and not one screen. It reaches <code>main</code> the way all work does:</p><ol><li>Open the link <code>git push</code> printed. Base: <code>main</code>. Compare: <code>feature/flight-rules</code>.</li><li>Give it a title that says what it adds, such as <em>Add the flight rules</em>, and a description of what a reviewer should check. <strong>Finished code</strong> in the header has one you can paste.</li><li>Read the <strong>Files changed</strong> tab yourself before anyone else does. Everything should be under <code>cockpit/src/features/flight/</code>, plus <code>package.json</code> and <code>package-lock.json</code>. Nothing under <code>domain/</code> should import React.</li><li>When the checks are green, merge. Then bring your machine back in step: <code>git switch main</code>, <code>git pull</code>, <code>git branch -d feature/flight-rules</code>.</li></ol><h2>What comes next</h2><p>The next two guides, <em>Tailwind + shadcn/ui from Zero</em> and <em>React + TypeScript from Zero</em>, build the cockpit screens. After them, <em>Wiring the Rules from Zero</em> plugs this core into them without changing a line of it.</p><h2>Patterns from this guide</h2><div id="cheats" class="cheats"></div><h2>The exhaustiveness check</h2><p><code>const unhandled: never = action</code> costs one line and turns "I forgot a case" from a bug a pilot finds into an error you see before you save.</p>`,
+<h2>Open the pull request</h2><p>The core is finished: five files of rules, 33 tests, every flight requirement from FLT-10 to FLT-54 covered, and not one screen. It reaches <code>main</code> the way all work does:</p><ol><li>On GitHub, open your repository page and choose <strong>Compare &amp; pull request</strong> for <code>feature/flight-rules</code> (or use the link the first push printed). Base: <code>main</code>. Compare: <code>feature/flight-rules</code>.</li><li>Give it a title that says what it adds, such as <em>Add the flight rules</em>, and a description of what a reviewer should check. <strong>Finished code</strong> in the header has one you can paste.</li><li>Read the <strong>Files changed</strong> tab yourself before anyone else does. Everything should be under <code>cockpit/src/features/flight/</code>, plus <code>package.json</code> and <code>package-lock.json</code>. Nothing under <code>domain/</code> should import React.</li><li>When the checks are green, merge. Then bring your machine back in step: <code>git switch main</code>, <code>git pull</code>, <code>git branch -d feature/flight-rules</code>.</li></ol><h2>What comes next</h2><p>The next two guides, <em>Tailwind + shadcn/ui from Zero</em> and <em>React + TypeScript from Zero</em>, build the cockpit screens. After them, <em>Wiring the Rules from Zero</em> plugs this core into them without changing a line of it.</p><h2>Patterns from this guide</h2><div id="cheats" class="cheats"></div><h2>The exhaustiveness check</h2><p><code>const unhandled: never = action</code> costs one line and turns "I forgot a case" from a bug a pilot finds into an error you see before you save.</p>`,
 quiz:[
 {q:'A refused order reaches the reducer. What changes in the state?',opts:['Nothing at all','Only the alert and the log','The phase is reset to hangar'],a:1,why:'FLT-52 and FLT-54: the pilot is told, the log remembers, nothing else moves.'},
 {q:'What did the never line catch?',opts:['A failing test','An action in the type that no branch handled','A slow function'],a:1,why:'With SET_BURN unhandled, an action could reach a line that claimed none could.'},
@@ -1039,7 +1045,7 @@ const CHEATS=[
 ['Tests','npm install -D vitest   ·   npm test   ·   npx tsc -b','Add the test runner; run the tests; check the types'],
 ['Git','git switch -c feature/flight-rules','One branch for the whole guide'],
 ['Git','git add -A   ·   git commit -m "Add the power budget rule"','One commit at the end of every lab'],
-['Git','git push -u origin feature/flight-rules','Push, then open one pull request'],
+['Git','git push -u origin feature/flight-rules   ·   then: git push','Push at the end of every lab; open one pull request after the last'],
 ['Tests',"it('refuses sprint while a sample is aboard', () => { … })",'Name a test as the promise it checks'],
 ];
 /* ---------- the project at each stage: real files, and the JavaScript compiled from them ---------- */
@@ -1178,6 +1184,7 @@ function createSim(){
         ch.forEach(x=>o.push('\t'+(x[0]+':').padEnd(12)+pre+x[1]));
         if(!g.staged)o.push('','no changes added to commit');
         return OK(o,GM('status'));}
+      if(sub==='branch'&&a[2]==='--show-current')return OK(g.branch,GM('branch'));
       if(sub==='branch'&&a.length===2)return OK((g.made?[(g.branch===BR?'* ':'  ')+BR]:[]).concat([(g.branch==='main'?'* ':'  ')+'main']),GM('branch'));
       if(sub==='switch'||sub==='checkout'){const mk=a[2]==='-c'||a[2]==='-b',nm=mk?a[3]:a[2];
         if(mk){if(nm!==BR)return E('sandbox: this guide works on one branch. Create it with: git switch -c '+BR);
